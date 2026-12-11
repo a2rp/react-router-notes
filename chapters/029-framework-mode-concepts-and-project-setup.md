@@ -2,49 +2,52 @@
 
 ## What you will learn
 
-React Router can be used as a small router inside a React app or as the foundation of a complete web application. In this chapter, we introduce **Framework Mode**: what it adds, when to choose it, how a generated project is organized, and how a request travels through the app.
+React Router can be a small routing library inside a React app, or it can provide the structure for a complete web application. This chapter introduces **Framework Mode**: what it adds, how it compares with the other modes, how to create a starter project, and how the main files fit together.
 
 By the end, you should be able to:
 
-- Compare Declarative, Data, and Framework modes.
-- Explain what the React Router Vite plugin does.
-- Recognize the main files in a Framework Mode project.
-- Create a starter project and run it locally.
-- Choose a mode that fits a small project.
+- Explain Declarative, Data, and Framework modes in simple terms.
+- Identify the extra features Framework Mode provides.
+- Create and run a React Router Framework Mode starter.
+- Read a basic route configuration and route module.
+- Describe the difference between SPA rendering, server rendering, and pre-rendering.
 
-## 1. The three React Router modes
+## 1. React Router has three modes
 
-React Router has three modes. They share routing ideas, but each mode adds more built-in application features.
+React Router offers three ways to build an app. They share core routing ideas, but each mode adds more built-in application features.
 
-| Mode | Main job | Common starting API |
+| Mode | Main purpose | Common starting API |
 | --- | --- | --- |
-| Declarative | Match URLs to React components and navigate between them | `<BrowserRouter>`, `<Routes>`, `<Route>` |
+| Declarative | Match URLs to React components and navigate | `<BrowserRouter>`, `<Routes>`, `<Route>` |
 | Data | Add route loaders, actions, pending states, and fetchers | `createBrowserRouter()`, `<RouterProvider>` |
-| Framework | Add a Vite-powered app structure, route modules, generated types, code splitting, and server/static rendering options | React Router Vite plugin and route modules |
+| Framework | Add route modules, build integration, generated types, and rendering choices | React Router Vite plugin |
 
-Declarative mode is useful when you want routing and already manage data fetching and app structure yourself. Data mode adds router-managed data loading and mutations while leaving more bundler and server decisions to you. Framework mode uses the Data Mode foundation and adds conventions and tooling for building a whole app.
+In Declarative Mode, you describe which component matches a URL. You decide how that component gets data. Data Mode adds a router-managed data lifecycle: a route can load data before rendering and handle mutations through actions. Framework Mode builds on those ideas and provides tooling and conventions for an entire application.
 
-Think of these as increasing levels of built-in help. More help can mean less setup work, while a lower-level mode gives you more control over how the app is assembled. You can build a useful client-rendered app in any of them; choosing Framework Mode does not force you to use server rendering.
+Imagine three levels of help:
+
+1. **Declarative:** “Show this component for this path.”
+2. **Data:** “Also load this route's data and manage its navigation state.”
+3. **Framework:** “Also organize route modules, generate route types, split route code, and support different rendering and deployment strategies.”
+
+More built-in help can reduce setup work. A lower-level mode can give you more control over your app's bundler and server. None of the modes is automatically best for every project.
 
 ## 2. What Framework Mode adds
 
-Framework Mode is built around the React Router Vite plugin and the **Route Module API**. A route module is a file responsible for one route or part of your application. Depending on what that route needs, it can export a page component, a loader, an action, metadata, links, or an error boundary.
+Framework Mode uses a Vite plugin and the **Route Module API**. A route module is a file that describes a route's UI and, when needed, its data and other behavior. It can export a page component, a loader, an action, metadata, stylesheet links, or an error boundary.
 
-The plugin connects route configuration and route modules to Vite's development and build process. It can provide:
+Framework Mode can provide:
 
-- Route-level data loading and mutations.
-- Automatically generated route types.
-- Automatic route code splitting.
-- Server-side rendering (SSR), if configured for the app.
-- Single-page application (SPA) output, if configured for the app.
-- Static pre-rendering for selected paths, if configured for the app.
-- Navigation state, revalidation, and route error handling.
+- Route-level data loading, mutations, and revalidation.
+- Generated TypeScript types for route parameters and data.
+- Automatic route-based code splitting.
+- Configurable SPA rendering, server-side rendering (SSR), or static pre-rendering.
+- Route-level pending UI and error handling.
+- A Vite development server and build pipeline integrated with React Router.
 
-These features are options and capabilities, not a promise that every project uses every rendering strategy. A Framework Mode project can start simply and adopt server rendering or pre-rendering when the project needs them.
+These are capabilities. You do not need to use every feature in your first project, and choosing Framework Mode does not mean SSR is mandatory. Start with the simplest rendering setup that fits the app, then add more when you have a reason.
 
-### A useful comparison
-
-Without a router, you might manually inspect the URL, fetch data in an effect, track loading state, and decide what page to show. In Framework Mode, a route can declare its data needs and UI together:
+### Example: UI and route data together
 
 ```tsx
 // app/routes/products.$productId.tsx
@@ -65,11 +68,13 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
 }
 ```
 
-This is a Framework Mode example. `getProduct()` represents a function you provide to read from an API or database. The route module describes the data and page; React Router and the framework build process connect them.
+`getProduct()` is an application function that you would write to read from an API or database. The loader obtains route data. The default export is the component that displays it. The generated `Route` types help describe the arguments and props for this module.
 
-## 3. Start a project
+This example uses Framework Mode route module conventions. Data Mode also supports loaders, but its route configuration and component wiring look different. Avoid mixing code from different modes without understanding which router API your project uses.
 
-The official starter command creates a React Router project. In a terminal, choose a folder where you keep projects and run:
+## 3. Create and run a starter project
+
+The official starter command creates a Framework Mode project:
 
 ```bash
 npx create-react-router@latest my-router-app
@@ -78,25 +83,21 @@ npm install
 npm run dev
 ```
 
-The starter may ask questions or use a template depending on the current release. Follow the generated README for the exact scripts and requirements in that project. Open the local URL printed by the development server, often `http://localhost:5173`.
+The generator may ask questions or use a template. Follow the generated README for the exact commands and scripts included in your project. When the development server starts, it prints a local address. Open that address in your browser; the default is commonly `http://localhost:5173`.
 
-To use a different package manager, follow its equivalent commands and the starter's instructions. The important idea is that the generator prepares React Router, Vite, route configuration, and starter files together. Chapter 030 explains the Vite configuration and development commands in more detail.
+To verify the starter:
 
-### Verify the starter
-
-After the server starts:
-
-1. Open the printed local address in a browser.
-2. Confirm that the starter page appears.
-3. Change one heading in a route component and save.
-4. Confirm that the browser updates without manually rebuilding.
+1. Open the local address and confirm that the starter page renders.
+2. Find the route component containing a heading.
+3. Change the heading and save the file.
+4. Confirm that the development server notices the change.
 5. Stop the server with `Ctrl+C` in the terminal.
 
-This confirms that the project installs, runs, and watches source files.
+This checks that dependencies installed, the app runs, and the development workflow is active. Chapter 030 covers Vite configuration and the daily development cycle in more depth.
 
-## 4. Recognize the starter structure
+## 4. Recognize the project structure
 
-Generated templates can change, so use the project README and current docs as the source of truth. A common Framework Mode project contains files like these:
+Templates can change, so use the README generated with your starter as the final guide. A common project has files similar to these:
 
 ```text
 my-router-app/
@@ -104,7 +105,8 @@ my-router-app/
 │   ├── root.tsx
 │   ├── routes.ts
 │   └── routes/
-│       └── home.tsx
+│       ├── home.tsx
+│       └── about.tsx
 ├── public/
 ├── react-router.config.ts
 ├── vite.config.ts
@@ -112,34 +114,22 @@ my-router-app/
 └── tsconfig.json
 ```
 
-| File or folder | Purpose |
+| File or folder | What it is for |
 | --- | --- |
-| `app/root.tsx` | The application root: shared document structure and the place where route content is rendered. |
-| `app/routes.ts` | Declares which URL patterns use which route modules. Some projects use file-based route conventions instead. |
-| `app/routes/` | Holds page-level route modules. The generated starter may arrange routes differently. |
-| `public/` | Static files served directly, such as a favicon or robots file. |
-| `react-router.config.ts` | Framework-specific options, such as whether server rendering is enabled. |
-| `vite.config.ts` | Vite configuration, including the React Router plugin. |
-| `package.json` | Dependencies and scripts such as `dev`, `build`, and `start`. |
+| `app/root.tsx` | The root route and shared document structure. It is where the active route content is rendered. |
+| `app/routes.ts` | Route configuration: URL patterns connected to route module files. |
+| `app/routes/` | A common place for page-level route modules. Templates may use a different arrangement. |
+| `public/` | Static files such as a favicon or `robots.txt`. |
+| `react-router.config.ts` | Framework options, including settings such as server rendering. |
+| `vite.config.ts` | Vite configuration and the React Router plugin. |
+| `package.json` | Dependencies and project commands such as `dev`, `build`, and `start`. |
 | `tsconfig.json` | TypeScript compiler settings. |
 
-The route modules are not ordinary React components only. They may also export data functions and route metadata. Later chapters study route configuration, route module exports, loaders, actions, and generated types separately.
+The files in `app/routes/` are not just React components. A route module can also provide data-loading and mutation functions or other route behavior. Later chapters cover those exports one at a time.
 
-## 5. How a URL becomes a page
+## 5. Connect URL patterns to route modules
 
-Suppose a visitor opens `/products/42`.
-
-1. The browser requests that URL from the app.
-2. React Router matches the URL against the route configuration.
-3. If the route has a loader, the framework runs it in the appropriate environment for the selected rendering setup.
-4. The route component receives its route data and renders the page.
-5. When the visitor navigates to another route, React Router handles the transition and updates the route data as needed.
-
-In SSR mode, the server can render the first HTML response and the browser later hydrates it so React can handle interactions. In SPA mode, the browser renders the app without server-rendering each route's HTML. Static pre-rendering creates HTML files for known paths during a build. These options affect deployment and rendering, but the route mental model—match URL, load route data, render route UI—remains useful.
-
-## 6. Route configuration at a glance
-
-A route configuration connects URL patterns to module files. For example:
+A route configuration tells React Router which module belongs to a URL pattern. For example:
 
 ```ts
 // app/routes.ts
@@ -152,21 +142,15 @@ export default [
 ];
 ```
 
-This maps `/` to the home page, `/about` to the about page, and `/products/42` to a product page whose route parameter is `productId`. The route builder functions are imported from the development package and are used in the route configuration file—not inside a page component.
+This describes three routes:
 
-Framework Mode can also use file-based route conventions through an additional package. Do not assume that the route filename alone creates a route unless your project has configured that convention. Chapter 031 compares route configuration and file-based routing.
+- `/` uses `home.tsx`.
+- `/about` uses `about.tsx`.
+- `/products/42` uses `product.tsx`, with `42` available as the `productId` route parameter.
 
-## 7. Rendering choices in plain language
+The `index()` and `route()` helpers are used in the route configuration file. They are not components and do not go inside JSX. Chapter 031 will compare explicit route configuration with file-based route conventions.
 
-- **SPA rendering:** the browser downloads the app and renders route UI there. This can fit apps that rely on client-side APIs or already have an API server.
-- **SSR:** a server renders HTML for a request. This can deliver useful page markup before browser JavaScript finishes loading, but it requires a server-compatible deployment and careful separation of server-only code.
-- **Static pre-rendering:** the build creates HTML for known paths ahead of time. This can work well for content that changes infrequently or has a known set of routes.
-
-These strategies can affect SEO, first render, hosting, and data access. They are architectural choices. Pick them based on the application and hosting target rather than assuming one strategy is always best. A client-only starter is perfectly reasonable while learning route modules.
-
-## 8. A small route-module example
-
-Here is a simple route module without server data:
+### A minimal route module
 
 ```tsx
 // app/routes/about.tsx
@@ -180,36 +164,69 @@ export default function AboutPage() {
 }
 ```
 
-Connect it in `app/routes.ts`:
+The `default` export supplies the route's page component. A route can begin with only a component. Add a `loader`, `action`, or error boundary when the route needs that behavior.
 
-```ts
-import { index, route } from "@react-router/dev/routes";
+## 6. Follow a request through the app
 
-export default [
-  index("./routes/home.tsx"),
-  route("about", "./routes/about.tsx"),
-];
-```
+Suppose someone opens `/products/42`:
 
-Now `/about` matches the `about.tsx` module. A route file does not need to export every possible feature. Start with a component and add a loader, action, or error boundary only when the route needs one.
+1. The browser requests the URL.
+2. React Router matches it to `products/:productId`.
+3. If the route has a loader, React Router runs it in the environment appropriate to the app's rendering setup.
+4. The route component receives the route's data and displays the product.
+5. When the visitor navigates to another page, React Router handles the transition and updates route data as needed.
+
+In SSR, a server can render HTML for the initial request, and the browser later hydrates it so React can handle interactions. In SPA rendering, the browser renders the app without the server rendering each route's HTML. Static pre-rendering creates HTML for known paths during the build.
+
+All three strategies use the same useful route mental model: **match the URL, prepare route data, render route UI**. They differ in when and where the HTML is generated and what your hosting environment must provide.
+
+## 7. Understand the rendering choices
+
+### SPA rendering
+
+The browser downloads the app and renders the route UI. This can fit apps that already have an API server or depend heavily on browser-only behavior. The host must still serve the app entry point for client-side routes.
+
+### Server-side rendering (SSR)
+
+A server renders HTML for a request. It can send useful page markup before the browser has finished downloading JavaScript. SSR requires a compatible server runtime and care around code that assumes browser globals such as `window` or `document`.
+
+### Static pre-rendering
+
+The build creates HTML for selected, known paths ahead of time. This can suit content pages whose paths are known during the build. A purely static host cannot run server loaders or actions at request time unless the app also has a server or API for those needs.
+
+Rendering choice can affect initial display, search indexing, hosting, and data access. Choose based on the app's needs, not because one option is always superior. Framework Mode lets a project configure the strategy it needs.
+
+## 8. When Framework Mode is a good fit
+
+Framework Mode is a helpful choice when you want React Router to provide a structured foundation for a full application and you are open to using its build integration. It is especially useful when route data, route actions, generated types, and code splitting fit your app.
+
+Data Mode may be a better fit when you want loaders, actions, and fetchers but prefer to own your bundler and server integration. Declarative Mode may fit a small client-side app where you want URL matching and navigation, and your app already has a separate data strategy.
+
+For example:
+
+- A small settings widget embedded in an existing site may need only Declarative Mode.
+- A dashboard with route loaders, but a company-owned custom bundler, may use Data Mode.
+- A new multi-page React application that wants integrated routes, data, types, and build support may use Framework Mode.
+
+These are starting points, not strict rules. You can evolve an application as its needs become clearer.
 
 ## 9. Common beginner mistakes
 
-| Mistake | Better understanding |
+| Mistake | Better approach |
 | --- | --- |
-| Thinking Framework Mode means SSR is mandatory | Framework Mode supports multiple rendering strategies; configure the one the app needs. |
-| Mixing examples from different modes | Check whether an example uses `<BrowserRouter>`, `createBrowserRouter()`, or Framework route modules. |
-| Expecting every filename in `app/routes` to become a route automatically | Route configuration or an explicitly installed convention determines the mapping. |
-| Putting database credentials in browser code | Keep private secrets and server-only access in server-only modules and environment variables. |
-| Editing generated configuration without understanding it | Learn the purpose of each setting and make one intentional change at a time. |
-| Assuming a local starter is production-ready | Choose a deployment adapter/host, configure environment variables, and run a production build. |
-| Importing server-only modules into components that run in the browser | Keep server data access on the server and pass safe results through route data. |
+| Assuming Framework Mode forces SSR | Framework Mode supports multiple rendering strategies. Configure the one your project needs. |
+| Mixing `<BrowserRouter>` examples with route-module examples | Identify the mode and top-level router API before copying an example. |
+| Assuming a route filename automatically creates a URL | Check `app/routes.ts` or the file-based routing convention configured by the project. |
+| Putting a database password in a component or browser bundle | Keep secrets and server-only database access on the server. |
+| Adding every feature before building a page | Begin with a route component, then add data or rendering features when useful. |
+| Treating a development server as the production server | Run the build and follow the deployment instructions for the selected hosting target. |
+| Assuming a generated project can be deployed anywhere without changes | Check the generated template's runtime and deployment requirements. |
 
 ## 10. Practice exercises
 
 ### Exercise 1: Identify the mode
 
-You see this app entry:
+You find this entry point:
 
 ```tsx
 <BrowserRouter>
@@ -217,45 +234,45 @@ You see this app entry:
 </BrowserRouter>
 ```
 
-Which mode's common starting API is this?
+Which mode's common starting API is shown?
 
 **Answer:** Declarative Mode.
 
-### Exercise 2: Match the feature
+### Exercise 2: Choose a mode
 
-Choose the best fit: “I need route-level loaders and actions, but I want to manage my own bundler setup.”
+You want route loaders and actions, but your team wants to manage its own bundler integration. Which mode is a reasonable starting point?
 
-**Answer:** Data Mode is a natural fit. It provides data-router features while leaving bundler and server integration to the project.
+**Answer:** Data Mode. It provides data-router features while leaving more bundler and server decisions to the project.
 
-### Exercise 3: Find the route file
+### Exercise 3: Read the route map
 
-In a project, `app/routes.ts` contains `route("about", "./routes/about.tsx")`. What URL does this route match?
+What URL pattern is described by `route("products/:productId", "./routes/product.tsx")`?
 
-**Answer:** `/about`.
+**Answer:** A URL such as `/products/42`. The value `42` is the `productId` parameter.
 
-### Exercise 4: Choose an export
+### Exercise 4: Find the page component
 
-Which export creates the route's visible page component: `loader` or `default`?
+In a route module, which export provides its page component: `loader` or `default`?
 
-**Answer:** The route module's `default` export is its page component. A `loader` reads data for that route.
+**Answer:** `default`. A `loader` provides data for the route.
 
-### Exercise 5: Rendering strategy
+### Exercise 5: Rendering choice
 
-Does selecting Framework Mode automatically mean that every page must be server-rendered?
+Does using Framework Mode mean every route must be server-rendered?
 
-**Answer:** No. Framework Mode supports different strategies, including SPA behavior, SSR, and static pre-rendering, depending on project configuration.
+**Answer:** No. The project can be configured for SPA rendering, SSR, static pre-rendering, or a combination supported by its setup.
 
-### Exercise 6: Starter verification
+### Exercise 6: Verify the generated app
 
-Name two checks you can perform after creating and running the starter project.
+Name two checks you should make after running the starter.
 
-**Answer:** Open the printed local URL and confirm the page loads; edit a heading and save to confirm the development server notices the change. Other valid checks include stopping the server with `Ctrl+C` or reviewing the generated project README.
+**Answer:** Open the local URL and confirm the page loads; edit a heading and verify the development server updates the page. Stopping the server with `Ctrl+C` is another useful check.
 
 ## 11. Challenges with solutions
 
-### Challenge A: Add an About route
+### Challenge A: Add an About page
 
-Create an `about.tsx` page that renders a heading and short paragraph, then add a route for `/about`.
+Create a page component and connect it to `/about`.
 
 **One solution:**
 
@@ -281,11 +298,11 @@ export default [
 ];
 ```
 
-Start the development server and visit `/about`. Adapt the imports or starter paths to match the files generated in your own project.
+Run the development server and visit `/about`. If your generated starter uses different file paths, adapt the example to that structure.
 
-### Challenge B: Sketch a small route map
+### Challenge B: Plan a recipe route map
 
-Plan routes for a recipe app with a home page, a recipe list, and an individual recipe page with an ID.
+Create routes for a home page, a recipe list, and one recipe selected by ID.
 
 **One solution:**
 
@@ -299,22 +316,23 @@ export default [
 ];
 ```
 
-This matches `/`, `/recipes`, and `/recipes/abc123`. The recipe page can read `recipeId` from its generated route params when you study route modules in the next chapters.
+This describes `/`, `/recipes`, and a path such as `/recipes/pasta-101`. The recipe page can read `recipeId` from generated route parameters in a later chapter.
 
-### Challenge C: Explain Framework Mode to a teammate
+### Challenge C: Explain Framework Mode
 
-Explain in two or three sentences what Framework Mode contributes.
+Explain Framework Mode in two or three sentences to a teammate.
 
-**Example answer:** Framework Mode uses React Router's Vite plugin and route modules to organize routes, data, and UI. It adds generated route types, code splitting, and configurable rendering options such as SPA, SSR, or static pre-rendering. It builds on React Router's data-routing features.
+**Example answer:** Framework Mode combines React Router with a Vite plugin and route modules to organize an application. It adds generated route types, code splitting, data APIs, and configurable rendering strategies. It builds on React Router's data-routing foundation.
 
 ## 12. Chapter recap
 
-- Declarative Mode focuses on matching routes and navigating.
-- Data Mode adds route loaders, actions, and related data states.
-- Framework Mode adds the Vite plugin, route modules, generated types, and build/rendering strategies.
-- The project generator gives you a working starting structure; inspect its README and configuration before changing it.
-- Rendering strategy is a project choice. Framework Mode does not require every app to use SSR.
-- A route configuration maps URL patterns to route modules, and a route module can export a UI component and other route behavior.
+- Declarative Mode focuses on matching routes and navigation.
+- Data Mode adds route loaders, actions, and data-related UI states.
+- Framework Mode adds build integration, route modules, generated types, and rendering choices.
+- The starter command creates a working project; inspect its README and structure before making changes.
+- Framework Mode does not require SSR.
+- A route configuration maps URL patterns to modules; a module can export a component and other route behavior.
+- Choose the mode based on how much of the application structure you want React Router to provide.
 
 ## Further reading
 
@@ -325,4 +343,4 @@ Explain in two or three sentences what Framework Mode contributes.
 
 ## What's next
 
-Chapter 030 explores the Vite configuration and day-to-day development workflow behind a Framework Mode project.
+Chapter 030 covers the Vite configuration and the day-to-day development workflow for a Framework Mode project.
